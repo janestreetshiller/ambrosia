@@ -220,8 +220,6 @@ them.
 `max` CPU, with Arm's ID registers, and touches none of Apple's
 implementation-defined registers that TCG lacks. It needs:
 
-- a generic timer at 24 MHz, the frequency its device tree gives, where
-  TCG's default is 1 GHz;
 - nothing that reads or writes an address with no device: under HVF such
   an access reads zero or is dropped, but under TCG it is an external
   abort. macOS makes two. The kernel reads `avp-ctrr` as it starts, so

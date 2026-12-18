@@ -58,6 +58,7 @@ fn prepares_a_guest() {
         display: None,
         display_nodes: Vec::new(),
         avp_rtc: true,
+        timebase_hz: 24_000_000,
     };
     let files = Files {
         volume_group: &vg,

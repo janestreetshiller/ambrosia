@@ -166,13 +166,13 @@ the instruction from guest memory and emulate it. A QEMU that can't stops
 with "hvf: unhandled ISV=0 data abort". Under TCG, QEMU emulates every
 access already.
 
-### A build without HVF, and a 24 MHz timer under TCG
+### A build without HVF
 
 To run under TCG, the machine must build with TCG as well as HVF, and its
 default CPU type must be one TCG has: `max`, which is the host's CPU under
-HVF. Under TCG each CPU's generic timer must count at 24 MHz, the
-`timebase-frequency` macOS's device tree gives, where TCG's default is
-1 GHz.
+HVF. Ambrosia sets each CPU's `timebase-frequency` to CNTFRQ_EL0 as it
+reads it at boot, so the generic timer may count at any rate: 24 MHz
+under HVF on M1/M2, 1 GHz under TCG or under KVM on an M4.
 
 ### No change to the guest at kernel entry
 

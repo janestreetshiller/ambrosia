@@ -12,7 +12,6 @@ starts.
   [the machine](../machine.md#what-the-machine-must-give) lists. Under TCG
   these matter most:
   - the machine builds without HVF, and its default CPU is `max`;
-  - each CPU's generic timer counts at 24 MHz, as macOS's device tree says;
   - `max` has SME off by default, or 14.6.1's kernel panics as it starts;
   - avp-rtc is at 0x30240000, since Ambrosia reads its ID register, and an
     access to a device the machine lacks is an external abort under TCG;

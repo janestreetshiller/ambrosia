@@ -145,6 +145,13 @@ impl Memory for Ram {
     }
 }
 
+fn cntfrq() -> u32 {
+    let f: u64;
+    // SAFETY: reads the generic timer's frequency.
+    unsafe { asm!("mrs {}, cntfrq_el0", out(reg) f) };
+    f as u32
+}
+
 fn timer() -> u64 {
     let t: u64;
     // SAFETY: reads the virtual counter.
@@ -258,6 +265,7 @@ extern "C" fn main() -> ! {
         display: framebuffer,
         display_nodes: config.display_nodes.clone(),
         avp_rtc: avp_rtc(),
+        timebase_hz: cntfrq(),
     };
 
     let found = match files::read_all(
@@ -351,6 +359,7 @@ fn restore_boot(
         display: None,
         display_nodes: alloc::vec::Vec::new(),
         avp_rtc: avp_rtc(),
+        timebase_hz: cntfrq(),
     };
     // The guest's NVRAM, from the aux disk, which the restore device tree
     // locates. The restore kernel needs it, and it is the one disk a restore

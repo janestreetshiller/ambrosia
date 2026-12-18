@@ -53,6 +53,10 @@ pub struct Machine {
     /// calendar time with: its ID register reads 0xf001, which is how iBoot
     /// tells.
     pub avp_rtc: bool,
+    /// The generic timer's frequency, CNTFRQ_EL0, which macOS takes from each
+    /// CPU's `timebase-frequency`: 24 MHz under HVF on M1/M2 and under TCG,
+    /// 1 GHz under KVM on an M4.
+    pub timebase_hz: u32,
 }
 
 /// What Ambrosia read from the guest's disks, besides the kernel.
@@ -509,6 +513,11 @@ pub fn populate(
     cpus.set_u32("max_cpus", cpus.children.len() as u32);
     cpus.children
         .retain(|c| c.get_u32("cpu-id").is_some_and(|id| id < m.cpus));
+    // macOS converts the counter at the rate the tree gives, so give it the
+    // rate the counter actually runs at.
+    for cpu in &mut cpus.children {
+        cpu.set_u32("timebase-frequency", m.timebase_hz);
+    }
 
     // A restore boot keeps avp-ctrr; an installed-system boot has no CTRR
     // device and removes it.
@@ -975,6 +984,7 @@ mod tests {
             display: None,
             display_nodes: Vec::new(),
             avp_rtc: true,
+            timebase_hz: 24_000_000,
         }
     }
 
